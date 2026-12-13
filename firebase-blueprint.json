@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "AgentConfig": {
+      "title": "AgentConfig",
+      "description": "Admin-managed agent profile containing panel API keys and status.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning admin."
+        },
+        "agentName": {
+          "type": "string",
+          "description": "Display name shown in the locked Agent APK drawer header."
+        },
+        "stexApiKey": {
+          "type": "string",
+          "description": "Locked Stex panel API key."
+        },
+        "mkApiKey": {
+          "type": "string",
+          "description": "Locked MK Network panel API key."
+        },
+        "slApiKey": {
+          "type": "string",
+          "description": "Locked SL Virtual panel API key."
+        },
+        "arzenApiKey": {
+          "type": "string",
+          "description": "Locked ArzenSms panel API key."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "BLOCKED"],
+          "description": "Current authorization status of this agent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "adminUid",
+        "agentName",
+        "stexApiKey",
+        "mkApiKey",
+        "slApiKey",
+        "arzenApiKey",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentLockStatus": {
+      "title": "AgentLockStatus",
+      "description": "Lightweight non-PII lock status verified by the Agent APK in real time.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who issued this agent lock."
+        },
+        "agentName": {
+          "type": "string",
+          "description": "Agent display name."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "BLOCKED"],
+          "description": "Whether the agent APK and its embedded API keys are allowed to run."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "adminUid",
+        "agentName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsedPhoto": {
+      "title": "UsedPhoto",
+      "description": "Tracks profile photo indices claimed by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "photoKey": {
+          "type": "string",
+          "description": "Category and index key (e.g. male_42)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["male", "female", "nature"],
+          "description": "Profile photo category."
+        },
+        "photoIndex": {
+          "type": "integer",
+          "description": "Zero-based index within the 40,000 photo pool."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "photoKey",
+        "category",
+        "photoIndex",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminCredentials": {
+      "title": "AdminCredentials",
+      "description": "Salted PBKDF2-HMAC-SHA256 admin panel username and password verifier.",
+      "type": "object",
+      "properties": {
+        "adminUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning admin."
+        },
+        "username": {
+          "type": "string",
+          "description": "Admin panel login username."
+        },
+        "passwordSalt": {
+          "type": "string",
+          "description": "Base64-encoded random 16-byte cryptographic salt."
+        },
+        "passwordHash": {
+          "type": "string",
+          "description": "Base64-encoded PBKDF2-HMAC-SHA256 derived password digest."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "adminUid",
+        "username",
+        "passwordSalt",
+        "passwordHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentConfig" },
+      "description": "Admin-only private agent configuration records with panel API keys."
+    },
+    "/admins/{adminUid}/security/{docId}": {
+      "schema": { "$ref": "#/entities/AdminCredentials" },
+      "description": "Per-admin credential lock hash document (docId = credentials)."
+    },
+    "/agent_locks/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentLockStatus" },
+      "description": "Remote active/blocked status checked by locked Agent APKs."
+    },
+    "/users/{userId}/used_photos/{photoKey}": {
+      "schema": { "$ref": "#/entities/UsedPhoto" },
+      "description": "Per-user claimed profile photo indices."
+    }
+  }
+}
